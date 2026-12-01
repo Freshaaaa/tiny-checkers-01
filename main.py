@@ -111,7 +111,7 @@ def choose(g):
  if len(mv)==1:return "".join(nm(q) for q in mv[0][0])
  nodes=0;best=mv[0];d=1
  while d<=64:
-  ab=False;LIM=0 if d==1 else N
+  ab=False;LIM=0 if d==1 else(50000 if gp<=4 else N)
   alpha=-M-1;sc=[]
   for m in mv:
    inf=make(m);nq=0 if m[1] else quiet+1
