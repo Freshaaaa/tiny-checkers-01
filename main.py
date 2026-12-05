@@ -8,22 +8,19 @@ def post(p,b):
  except Exception:sys.exit(1)
 F="abcdefgh"
 def nm(q):return F[(q%4)*2+(q//4)%2]+str(q//4+1)
-S=[];J=[];MN=[0]*32;KG=[0]*32
+S=[];J=[]
+MN=[-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1]
+KG=[-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,6,0,-3,3,0,-6]
 for q in range(32):
  r=q//4;f=(q%4)*2+r%2;s=[];j=[]
  for dr,df in((1,-1),(1,1),(-1,-1),(-1,1)):
   a=r+dr;c=f+df;s.append(a*4+c//2 if 0<=a<8 and 0<=c<8 else -1)
   a=r+2*dr;c=f+2*df;j.append(a*4+c//2 if 0<=a<8 and 0<=c<8 else -1)
  S.append(s);J.append(j)
- m=[0,0,2,4,7,11,16,0][r]
- if 2<=r<=5 and 2<=f<=5:m+=3
- if f==0 or f==7:m-=1
- if r==0:m+=8 if f in(2,6)else(4 if f==4 else 0)
- MN[q]=m;KG[q]=3*(min(f,7-f)+min(r,7-r))-6
 M=10000;N=8000
 B=[0]*32;nodes=0;LIM=0;ab=False;TT={};KIL={};HIS={}
 def jmp(q,p,path,cap,out,sd):
- d0=2 if p==3 else 0;d1=1 if p==1 else 3;any=False
+ d0=2*(p==3);d1=3-2*(p==1);any=False
  for d in range(d0,d1+1):
   land=J[q][d]
   if land<0 or B[land]:continue
@@ -40,7 +37,7 @@ def gen(sd):
   p=B[q]
   if p and (p<=2)==(sd>0):
    B[q]=0;jmp(q,p,[q],[],caps,sd);B[q]=p
-   d0=2 if p==3 else 0;d1=1 if p==1 else 3
+   d0=2*(p==3);d1=3-2*(p==1)
    for d in range(d0,d1+1):
     t=S[q][d]
     if t>=0 and not B[t]:out.append(((q,t),()))
@@ -59,14 +56,14 @@ def ev(sd,L):
  for q in range(32):
   x=B[q]
   if x:
-   n+=1;v=100 if x&1 else 130;w=1 if x<3 else -1;t=q if w>0 else 31-q
+   n+=1;v=130-30*(x&1);w=1-2*(x>2);t=q if w>0 else 31-q
    m+=w*v;p+=w*(MN[t] if x&1 else KG[t])
  s=m+p+int(m*(24-n)/96)+len(L)*4
  return s if sd>0 else -s
 def order(mv,ply,ttm,sd):
  def k(m):
   if m==ttm:return 1<<62
-  if m[1]:return(1<<61)+len(m[1])*4+sum(2 for x in m[1] if B[x]%2==0)
+  if m[1]:return(1<<61)+len(m[1])*4
   if m==KIL.get(ply):return 1<<60
   return HIS.get((sd,m[0][0],m[0][-1]),0)
  mv.sort(key=k,reverse=True)
@@ -88,9 +85,11 @@ def search(sd,d,a,b,y,q,g,c):
   ttm=e[3]
  order(mv,y,ttm,sd)
  best=-M-1;bm=mv[0];a0=a
- for m in mv:
+ for i,m in enumerate(mv):
   inf=make(m);nq=0 if m[1] else q+1
-  s=-search(-sd,d-1,-b,-a,y+1,nq,g+1,c)
+  r=d-1-(d>=3 and not m[1] and i>=3)
+  s=-search(-sd,r,-b,-a,y+1,nq,g+1,c)
+  if r<d-1 and s>a:s=-search(-sd,d-1,-b,-a,y+1,nq,g+1,c)
   unmake(m,inf)
   if ab:return 0
   if s>best:best=s;bm=m
@@ -104,9 +103,9 @@ def search(sd,d,a,b,y,q,g,c):
  TT[key]=(d,st,3 if best<=a0 else(2 if best>=b else 1),bm)
  return best
 def choose(g):
- global nodes,LIM,ab
+ global nodes,LIM,ab,B
  a,b_,c=g["position"].split();sd=1 if b_=="b" else -1;quiet=int(c)
- for i,ch in enumerate(a):B[i]=".bBwW".index(ch)
+ B=[".bBwW".index(ch) for ch in a]
  gp=g["plies"];pc=g["max_plies"];mv=gen(sd)
  if len(mv)==1:return "".join(nm(q) for q in mv[0][0])
  nodes=0;best=mv[0];d=1
