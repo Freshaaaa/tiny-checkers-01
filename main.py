@@ -20,7 +20,7 @@ for q in range(32):
  if f==0 or f==7:m-=1
  if r==0:m+=8 if f in(2,6)else(4 if f==4 else 0)
  MN[q]=m;KG[q]=3*(min(f,7-f)+min(r,7-r))-6
-M=100000;N=8000
+M=10000;N=8000
 B=[0]*32;nodes=0;LIM=0;ab=False;TT={};KIL={};HIS={}
 def jmp(q,p,path,cap,out,sd):
  d0=2 if p==3 else 0;d1=1 if p==1 else 3;any=False
@@ -54,14 +54,14 @@ def unmake(mv,inf):
  p,cap=mv;f=p[0];t=p[-1];x,k,np=inf
  B[t]=0;B[f]=x
  for c,v in zip(cap,k):B[c]=v
-def ev(sd):
+def ev(sd,L):
  m=p=n=0
  for q in range(32):
   x=B[q]
   if x:
    n+=1;v=100 if x&1 else 130;w=1 if x<3 else -1;t=q if w>0 else 31-q
    m+=w*v;p+=w*(MN[t] if x&1 else KG[t])
- s=m+p+int(m*(24-n)/96)
+ s=m+p+int(m*(24-n)/96)+len(L)*4
  return s if sd>0 else -s
 def order(mv,ply,ttm,sd):
  def k(m):
@@ -78,12 +78,12 @@ def search(sd,d,a,b,y,q,g,c):
  mv=gen(sd)
  if not mv:return -M+y
  if g>=c:return 0
- if d<=0 and not mv[0][1]:return ev(sd)
+ if d<=0 and not mv[0][1]:return ev(sd,mv)
  d=max(d,0)
- key=(bytes(B),sd,q,g);e=TT.get(key);ttm=None
+ key=(bytes(B),sd,q);e=TT.get(key);ttm=None
  if e and e[0]>=d:
   s=e[1]
-  if abs(s)>99800:s-=y if s>0 else -y
+  if abs(s)>9800:s-=y if s>0 else -y
   if e[2]==1 or(e[2]==2 and s>=b)or(e[2]==3 and s<=a):return s
   ttm=e[3]
  order(mv,y,ttm,sd)
@@ -100,7 +100,7 @@ def search(sd,d,a,b,y,q,g,c):
     KIL[y]=m;kk=(sd,m[0][0],m[0][-1]);HIS[kk]=HIS.get(kk,0)+d*d+1
    break
  st=best
- if abs(st)>99800:st+=y if st>0 else -y
+ if abs(st)>9800:st+=y if st>0 else -y
  TT[key]=(d,st,3 if best<=a0 else(2 if best>=b else 1),bm)
  return best
 def choose(g):
@@ -122,7 +122,7 @@ def choose(g):
    if s>alpha:alpha=s
   if ab:break
   sc.sort(key=lambda x:-x[0]);mv=[m for s,m in sc];best=mv[0]
-  if sc[0][0]>=99800:break
+  if sc[0][0]>=9800:break
   d+=1
  t="".join(nm(q) for q in best[0])
  return t if t in g["legal_moves"] else g["legal_moves"][0]
