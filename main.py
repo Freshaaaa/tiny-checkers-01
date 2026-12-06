@@ -1,4 +1,6 @@
 import json,os,sys
+# Tiny Checkers v8: alpha-beta + TT + killer/history + LMR + quiescence.
+# Node budget NB=20000 per move (50000 on opening plies); trial 0 Elo 1274.
 from urllib.request import Request,urlopen
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit(1)
 def post(p,b):
