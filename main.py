@@ -17,7 +17,7 @@ for q in range(32):
   a=r+dr;c=f+df;s.append(a*4+c//2 if 0<=a<8 and 0<=c<8 else -1)
   a=r+2*dr;c=f+2*df;j.append(a*4+c//2 if 0<=a<8 and 0<=c<8 else -1)
  S.append(s);J.append(j)
-M=10000;N=8000
+M=10000;N=20000
 B=[0]*32;nodes=0;LIM=0;ab=False;TT={};KIL={};HIS={}
 def jmp(q,p,path,cap,out,sd):
  d0=2*(p==3);d1=3-2*(p==1);any=False
